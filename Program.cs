@@ -9,17 +9,36 @@ namespace sintetizador2
 
             int opcion;
 
+            //Carga la lista de sintetizadores
+            sintetizador2.CargarMaquinas();
+
 
 
             do
             {
 
-
-                //Crea las instancias de los objetos
+                /*
+                //Crea las instancias de los objetos por medio del constructor base
                 sintetizador2 miSinte1 = new sintetizador2(ModelosSintes.MonoPoly, true, 32, false, 12, "DC", 2, 1);
-                sintetizador2 miSinte2 = new sintetizador2(ModelosSintes.ARP2600, false, 16, false, 24, "DC", 4, 1);
-                sintetizador2 miSinte3 = new sintetizador2(ModelosSintes.Model_D, false, 16, false, 24, "DC", 4, 1);
-                sintetizador2 miSinte4 = new sintetizador2(ModelosSintes.Solina, false, 16, false, 24, "DC", 4, 1);
+                sintetizador2 miSinte2 = new sintetizador2(ModelosSintes.ARP2600, false, 16, false, 12, "DC", 4, 1);
+                sintetizador2 miSinte3 = new sintetizador2(ModelosSintes.Model_D, false, 16, false, 12, "DC", 4, 1);
+                sintetizador2 miSinte4 = new sintetizador2(ModelosSintes.Solina, false, 16, false, 12, "DC", 4, 1);
+                sintetizador2 miSinte5 = new sintetizador2(ModelosSintes.Oddissey, false, 16, false, 12, "DC", 2, 1);
+                sintetizador2 miSinte6 = new sintetizador2(ModelosSintes.MS_5, false, 16, false, 12, "DC", 2, 1);
+                sintetizador2 miSinte7 = new sintetizador2(ModelosSintes.MS_101, false, 16, false, 12, "DC", 2, 1);
+                */
+               
+                //Crea las instancias de los objetos por medio de sobrecargas de constructores
+                sintetizador2 sinte1 = new sintetizador2(ModelosSintes.MonoPoly, true, 37, true, 15, "DC", 3, 6);//Crea un sinte con todos los parámetros
+                sintetizador2 sinte2 = new sintetizador2(ModelosSintes.ARP2600, 2);//Crea un sinte a partir del modelo y la cantidad de osciladores
+                sintetizador2 sinte3 = new sintetizador2(ModelosSintes.Model_D);//Crea un sinte a partir del modelo
+                sintetizador2 sinte4 = new sintetizador2(ModelosSintes.Solina, false);//Crea un sintetizador a partir del modelo y la cantidad de teclas
+                sintetizador2 sinte5 = new sintetizador2(ModelosSintes.Oddissey, 1);
+                sintetizador2 sinte6 = new sintetizador2();//Crea un sinte genérico sin parámetros
+                sintetizador2 sinte7 = new sintetizador2();//Crea un sinte genérico sin parámetros
+                sintetizador2 sinte8 = new sintetizador2();//Crea un sinte genérico sin parámetros
+
+
 
                 Console.WriteLine($"Fabricante: {sintetizador2.Fabricante}");
                 Console.WriteLine($"Cantidad de sintetizadores creados: {sintetizador2.CantidadDeSintes}");
@@ -33,8 +52,13 @@ namespace sintetizador2
                 Console.WriteLine("1.- MonoPoly");
                 Console.WriteLine("2.- ARP2600");
                 Console.WriteLine("3.- Model D");
-                Console.WriteLine("2.- ARP Solina");
-                Console.WriteLine("5.- Salir");
+                Console.WriteLine("4.- ARP Solina");
+                Console.WriteLine("5.- Oddissey");
+                Console.WriteLine("6.- MS 5");
+                Console.WriteLine("7.- MS 101");
+                Console.WriteLine("8.- Genérico");
+                Console.WriteLine("9.- Salir");
+
 
 
                 //opcion = int.Parse(Console.ReadLine());
@@ -48,99 +72,49 @@ namespace sintetizador2
 
                 }
 
+                //Obtiene la lista cargada
+                //sintetizador2 lista = sintetizador2.ObtenerLista();
+                var lista = sintetizador2.ObtenerLista();
 
 
-                string infoEncendido1 = miSinte1.EncenderSinte1(true); //Enciende / apaga sintetizador 1
-                string infoEncendido2 = miSinte2.EncenderSinte1(true); //Enciende / apaga sintetizador 2
-                string infoEncendido3 = miSinte3.EncenderSinte1(true);
-                string infoEncendido4 = miSinte4.EncenderSinte1(true);
+                //Enciende y apaga las máquinas
+                string infoEncendido1 = sinte1.EncenderSinte(true); 
+                string infoEncendido2 = sinte2.EncenderSinte(true); 
+                string infoEncendido3 = sinte3.EncenderSinte(true); 
+                string infoEncendido4 = sinte4.EncenderSinte(true); 
+                string infoEncendido5 = sinte5.EncenderSinte(true);
+                string infoEncendido6 = sinte6.EncenderSinte(true); 
+                string infoEncendido7 = sinte7.EncenderSinte(true); 
+                string infoEncendido8 = sinte8.EncenderSinte(true);
 
-
-                if (opcion == 1)
+                if (opcion >= 1 && opcion <= lista.Count)
                 {
+                    sintetizador2 sinteSeleccionado = lista[opcion - 1];
 
-                    Console.WriteLine(infoEncendido1);
-                    string checkBateria1 = miSinte1.ChequearBateriaMensaje();
-                    Console.WriteLine(checkBateria1);
-                    miSinte1.MoverPuntos();
-                    int estadoBateria1 = miSinte1.EstadoBateria; //Setea el nivel de carga de la batería
-                    string mensajeBateria1 = miSinte1.MostrarEstadoBateria;
-                    Console.WriteLine($"\nCarga batería sintetizador 1: {miSinte1.EstadoBateria} % ");
-                    Console.WriteLine(estadoBateria1);
-                    Console.WriteLine(mensajeBateria1);
-
-                    Console.WriteLine("Presione una tecla para continuar...");
-                    Console.ReadKey(); //Espera a presionar tecla
-
-                    //miSinte1.GenerarOndaSeno();
-                    miSinte1.GenerarOndaSenoAnimada();
-
-                }
-                if (opcion == 2)
-                {
-
-                    //Sintetizador 2
-                    Console.WriteLine(infoEncendido2);
-                    string checkBateria2 = miSinte2.ChequearBateriaMensaje();
-                    Console.WriteLine(checkBateria2);
-                    miSinte2.MoverPuntos();
-                    string estadoBateria2 = miSinte2.MostrarEstadoBateria; //Setea el nivel de carga de la batería
-                    Console.WriteLine($"\nCarga batería sintetizador 2: {miSinte2.EstadoBateria} % ");
-                    Console.WriteLine(estadoBateria2);
-
-                    Console.WriteLine("Presione una tecla para continuar...");
-                    Console.ReadKey(); //Espera a presionar tecla
-
-                    //miSinte1.GenerarOndaSeno();
-                    //miSinte1.GenerarOndaSenoAnimada();
-
-
-                }
-                if (opcion == 3)
-                {
-
-
-                    //Sintetizador 3
-                    Console.WriteLine(infoEncendido3);
-                    string checkBateria3 = miSinte3.ChequearBateriaMensaje();
-                    Console.WriteLine(checkBateria3);
-                    miSinte2.MoverPuntos();
-                    string estadoBateria3 = miSinte3.MostrarEstadoBateria; //Setea el nivel de carga de la batería
-                    Console.WriteLine($"\nCarga batería sintetizador 2: {miSinte3.EstadoBateria} % ");
-                    Console.WriteLine(estadoBateria3);
-
-                    Console.WriteLine("Presione una tecla para continuar...");
-                    Console.ReadKey(); //Espera a presionar tecla
-
-                    //miSinte1.GenerarOndaSeno();
-                    //miSinte1.GenerarOndaSenoAnimada();
-
-                }
-                if (opcion == 4)
-                {
-
-
-                    //Sintetizador 4
-                    Console.WriteLine(infoEncendido4);
-                    string checkBateria4 = miSinte4.ChequearBateriaMensaje();
-                    Console.WriteLine(checkBateria4);
-                    miSinte2.MoverPuntos();
-                    string estadoBateria4 = miSinte4.MostrarEstadoBateria; //Setea el nivel de carga de la batería
-                    Console.WriteLine($"\nCarga batería sintetizador 4: {miSinte4.EstadoBateria} % ");
-                    Console.WriteLine(estadoBateria4);
-
-                    Console.WriteLine("Presione una tecla para continuar...");
-                    Console.ReadKey(); //Espera a presionar tecla
-
-                    //miSinte1.GenerarOndaSeno();
-                    //miSinte1.GenerarOndaSenoAnimada();
-
-
+                    Console.WriteLine(sinteSeleccionado.EncenderSinte(true));
+                    Console.WriteLine(sinteSeleccionado.ChequearBateriaMensaje());
+                    sinteSeleccionado.MoverPuntos();
+                    sinteSeleccionado.NivelBateria = 75;
+                    Console.WriteLine($"Carga batería: {sinteSeleccionado.NivelBateria}%");
+                    Console.WriteLine(sinteSeleccionado.MostrarEstadoBateriaPorcentaje);
+                    //sinte1.GenerarOndaSeno();
+                    //sinte1.GenerarOndaSenoAnimada();
+                    
+                    //Ejecutar la onda en un Task (no bloquea el menú)
+                    Task.Run(() => sinteSeleccionado.GenerarOndaSenoAnimada());
                 }
 
+                Console.WriteLine("\nPresione una tecla para continuar...");
+                Console.ReadKey();
 
-            } while (opcion != 5);
+
+
+            } while (opcion != 9);
             { Console.WriteLine("Bye bye....");}
         }
     }
 }
+
+
+ 
+ 

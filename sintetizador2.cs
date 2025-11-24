@@ -1,4 +1,7 @@
 ﻿using System.Text;
+using System.Collections.Generic;
+using NAudio.Wave;
+
 
 namespace sintetizador2
 {
@@ -10,7 +13,8 @@ namespace sintetizador2
         Solina = 4,
         Oddissey = 5,
         MS_5 = 6,
-        MS_101 = 7
+        MS_101 = 7,
+        Generico
     }
 
 
@@ -19,7 +23,7 @@ namespace sintetizador2
     internal class sintetizador2
     {
 
-        //Atributos de instancia (cada sinte tiene los suyos)
+        //Atributos de instancia (cada sinte tienelos suyos)
         private bool _encendido;
 
         private ModelosSintes _modelo;
@@ -42,6 +46,14 @@ namespace sintetizador2
         private static string _fabricante = "Behringer";
         private static string versionFirmeware = "version 1.0.0";
 
+
+
+        //Crea la lista de sintetizadores
+        private static List<sintetizador2> listaDeSintes = new List<sintetizador2>();
+
+
+
+
         //=================================================================================================================
 
         //Constructor
@@ -50,7 +62,7 @@ namespace sintetizador2
 
         {
             this._encendido = false; //Valor por defecto
-             
+
             this._modelo = modelo;
             this._tieneTeclas = tieneTeclas;
             this._numeroDeTeclas = numeroDeTeclas;
@@ -63,6 +75,41 @@ namespace sintetizador2
             this._osciladores = osciladores;
             this._polifonia = polifonia;
             _cantidadDeSintes++;// ver para constructor estatico
+        }
+
+        //===================================================================================================================
+
+        //Sobrecarga de constructores
+
+
+
+        //Sobrecarga 1: modelo y osciladores
+        public sintetizador2(ModelosSintes modelo, int osciladores)
+
+               : this(modelo, false, 0, false, 12, "DC", osciladores, 4)
+        {
+            // Valores por defecto: sin teclas, sin pantalla, 12V DC, 4 notas de polifonía
+        }
+
+        //Sobrecarga 2: modelo solamente
+        public sintetizador2(ModelosSintes modelo)
+               : this(modelo, false, 0, false, 12, "DC", 2, 4)
+        {
+            // Modelo básico, sin teclas ni pantalla
+        }
+
+        //Sobrecarga 3: sin parámetros (usa valores por defecto)
+        public sintetizador2()
+               : this(ModelosSintes.Generico, false, 0, false, 12, "DC", 2, 4)
+        {
+            // Si no se especifica, se crea un MonoPoly básico
+        }
+
+        //Sobrecarga 4: modelos y teclas: si / no
+        public sintetizador2(ModelosSintes modelo, bool tieneTeclas)
+
+            : this(ModelosSintes.Solina, false, 0, false, 12, "DC", 2, 4)
+        {
         }
 
         //===========================================================================================================================
@@ -86,49 +133,43 @@ namespace sintetizador2
         //===========================================================================================================================
 
 
-        public void CargarMaquinas()
+
+        //Carga las máquinas en la lista
+        public static void CargarMaquinas()
         {
-            //Listas
+            listaDeSintes.Clear();
+
+            listaDeSintes.Add(new sintetizador2(ModelosSintes.MonoPoly, true, 37, true, 12, "DC", 2, 4));
+            listaDeSintes.Add(new sintetizador2(ModelosSintes.ARP2600, false, 0, false, 15, "AC", 3, 6));
+            listaDeSintes.Add(new sintetizador2(ModelosSintes.Model_D, true, 32, true, 9, "DC", 3, 4));
+            listaDeSintes.Add(new sintetizador2(ModelosSintes.Solina, true, 49, true, 12, "DC", 2, 8));
+
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("Máquinas cargadas correctamente");
+        }
+
+
+        public static List<sintetizador2> ObtenerLista()
+        {
+
+            return listaDeSintes;
 
         }
+
+
+
+
 
         //===========================================================================================================================
 
-        /*
-        public int ElegirSinte(int sinte)
-        {
-
-            do
-            {
-                Console.WriteLine("1.- MonoPoly");
-                Console.WriteLine("2.- ARP2600");
-
-
-                if (sinte == 1)
-                {
-
-
-                
-                
-                
-                }
 
 
 
 
 
-
-            } while (true);
-                
-        
-        
-        
-        
-        }
-        */
 
         //Sintetizadores
-        public string EncenderSinte1(bool encendido)
+        public string EncenderSinte(bool encendido)
         {
             this._encendido = encendido;
 
@@ -201,34 +242,63 @@ namespace sintetizador2
         }
 
         //=========================================================================================================================
+        //A partir de esta línea
+        public class SineWaveProvider : WaveProvider32
+        {
+            private float frequency;
+            private float amplitude = 0.25f;
+            private float phase;
+
+            public SineWaveProvider(float frequency = 440f)
+            {
+                this.frequency = frequency;
+            }
+
+            public override int Read(float[] buffer, int offset, int count)
+            {
+                for (int n = 0; n < count; n++)
+                {
+                    buffer[n + offset] = amplitude * (float)Math.Sin(phase);
+                    phase += (float)(2 * Math.PI * frequency / WaveFormat.SampleRate);
+                    if (phase > 2 * Math.PI) ;
+                    //phase -= 2 * Math.PI;
+                }
+                return count;
+            }
+
+            public void SetFrequency(float freq)
+            {
+                frequency = freq;
+            }
+        }
 
         public void GenerarOndaSenoAnimada()
         {
-
             if (_encendido)
             {
-                int ancho = 80;   // ancho del gráfico (X)
-                int alto = 20;    // altura del gráfico (Y)
-                double frecuencia = 2 * Math.PI / 40; // cantidad de ciclos
-                int desplazamiento = 0; // fase de la onda
+                int ancho = 80;
+                int alto = 20;
+                double frecuencia = 2 * Math.PI / 40;
+                int desplazamiento = 0;
 
-                while (true) // bucle infinito
+                // AUDIO SENO REAL
+                var seno = new SineWaveProvider(440f);
+                WaveOutEvent waveOut = new WaveOutEvent();
+                waveOut.Init(seno);
+                waveOut.Play();
+
+                while (true)
                 {
-                    Thread.Sleep(5000); //Espera 5 segundos antes de limpiar la pantalla;
+                    Thread.Sleep(200);
                     Console.Clear();
 
-                    // recorrer filas
                     for (int y = 0; y < alto; y++)
                     {
                         for (int x = 0; x < ancho; x++)
                         {
-                            // calcular seno con desplazamiento
                             double valor = Math.Sin((x + desplazamiento) * frecuencia);
-
-                            // escalar al rango vertical
                             int posY = (int)((valor + 1) * (alto - 1) / 2);
 
-                            // dibujar punto o espacio
                             if (alto - y - 1 == posY)
                                 Console.Write("*");
                             else
@@ -237,13 +307,22 @@ namespace sintetizador2
                         Console.WriteLine();
                     }
 
-                    desplazamiento++;           // mover la onda
-                    Thread.Sleep(100);          // velocidad de la animación
-                }
+                    desplazamiento++;
 
+
+
+                }
             }
         }
 
+
+
+
+
+
+
+
+        //Hasta esta línea
         //=============================================================================================================================
         public void GenerarOndaTriangular()
         {
@@ -257,109 +336,46 @@ namespace sintetizador2
 
         //=============================================================================================================================
 
-        //Metodos Get y Set (propiedades)
-        //Comprueba el estado de la batería
-
-        public int EstadoBateria
-
+        //Autoreferenciada
+        public int NivelBateria
         {
-            get { return this._nivelBateria; }
-
+            get
+            {
+                // Si está fuera de rango, autoregula el valor
+                if (_nivelBateria < 0) _nivelBateria = 0;
+                else if (_nivelBateria > 100) _nivelBateria = 100;
+                return _nivelBateria;
+            }
             set
             {
-                StringBuilder sb = new StringBuilder();
-
-                //Normaliza el nivel de bateria
-                if (value < 0)
-                {
-                    value = 0;
-                }
-
-                if (value > 100)
-                {
-                    value = 100;
-                }
-
-                //Asigna el valor al atributo
-                this._nivelBateria = value;
-
-                //Comprueba el estado de la bateria
-                if (value == 100)
-                {
-
-                    this._nivelBateria = value;
-                   
-
-                }
-                else if (value >= 66)
-                {
-
-                    this._nivelBateria = value;
-                   
-
-                }
-                else if (value >= 33)
-                {
-
-                    this._nivelBateria = value;
-                    
-
-                }
-
-                else
-                {
-                    this._nivelBateria = value;
-                }
-
+                _nivelBateria = value;
             }
         }
 
-       
 
-        //Propiedad autoreferenciada
-        public string MostrarEstadoBateria
+
+        //Propiedad autocalculada
+        public string MostrarEstadoBateriaPorcentaje
         {
-
-            get { return this._mensajeBateria; }
-
-
-
-            set
+            get
             {
-                StringBuilder sb = new StringBuilder();
-
-                if (this._nivelBateria == 100)
-                {
-                    sb.AppendLine("Estado de batería completo");
-
-                }
-                else if (this._nivelBateria >= 66)
-                {
-
-                    sb.AppendLine("Estado batería: OK + ");
-
-                }
-                else if (this._nivelBateria >=33)
-                {
-
-                    sb.AppendLine("Estado batería: OK - ");
-                
-                }
+                if (_nivelBateria == 100)
+                    return "Estado de batería completo";
+                else if (_nivelBateria >= 66)
+                    return "Estado batería: OK +";
+                else if (_nivelBateria >= 33)
+                    return "Estado batería: OK -";
                 else
-                {
-
-                    sb.AppendLine("Recargar batería");
-
-                }
-
-                this._mensajeBateria = sb.ToString();
-            }
-
-
-
+                    return "Recargar batería";
             }
         }
     }
+}
 
 
 
+
+
+
+        
+      
